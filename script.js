@@ -1,0 +1,21 @@
+const shaders = [
+ {name:'Newb Shader',tag:'متعادل و سبک',level:'سبک تا متوسط',description:'بهبود نورپردازی، آسمان، آب و حال‌وهوای طبیعی؛ انتخاب خوبی برای شروع و دستگاه‌های میان‌رده.',compatibility:'Bedrock؛ Android / Windows / iOS — روش نصب ممکن است به نسخه وابسته باشد.',url:'https://www.curseforge.com/minecraft-bedrock/texture-packs/newb-shader',image:'https://media.forgecdn.net/attachments/1239/201/8504d5f9-5754-46ca-988b-d7a663d39473-jpeg.jpeg'},
+ {name:'ACD Shaders',tag:'واقع‌گرایانه',level:'متوسط',description:'نور پویا، آب متحرک، مه و سایه‌های نرم؛ نسخه‌ها و حالت‌های مختلفی برای کیفیت تصویر دارد.',compatibility:'Bedrock 26.x؛ توضیحات سازنده درباره Vibrant Visuals را بررسی کن.',url:'https://www.curseforge.com/minecraft-bedrock/texture-packs/acd-shaders',image:'https://media.forgecdn.net/attachments/1263/626/01b78569-b7d9-4ea0-b7da-aaa393f7100d-jpeg.jpeg'},
+ {name:'Newb Complementary',tag:'سینمایی',level:'متوسط تا سنگین',description:'آسمان‌های رنگی، بازتاب آب، نور گرم و جلوه‌های الهام‌گرفته از سبک Complementary.',compatibility:'Bedrock؛ صفحه سازنده نسخه‌های پشتیبانی‌شده و نیازمندی MBLoader را مشخص می‌کند.',url:'https://www.curseforge.com/minecraft-bedrock/texture-packs/newb-complementary',image:'https://mcpecentral.com/uploads/images/2025/08/image_750x500_688d589ed28e0.jpg'},
+ {name:'Spectrum Shader Renewed',tag:'جزئیات بالا',level:'متوسط تا سنگین',description:'تمرکز روی رنگ محیط، آب واقع‌گرایانه، موج‌ها و فضای متفاوت در Nether و End.',compatibility:'Bedrock 26.60+ طبق صفحه پروژه؛ پیش از نصب نسخه بازی را تطبیق بده.',url:'https://www.curseforge.com/minecraft-bedrock/texture-packs/spectrum-shader',image:'https://mcthnk.com/content/uploads/2025/06/image.png'},
+ {name:'GURJAR X Truly',tag:'موبایل‌پسند',level:'سبک تا متوسط',description:'غروب گرم، آب بازتابنده، سایه‌های ملایم و فضای آبی‌رنگ در شب؛ طراحی‌شده برای Vibrant Visuals.',compatibility:'Bedrock؛ برای فعال‌سازی به Graphics Mode سازگار نیاز دارد.',url:'https://www.curseforge.com/minecraft-bedrock/texture-packs/gurjar-x-truly-shader',image:'https://bambosan.github.io/mirai/ss4.png'}
+];
+const grid=document.getElementById('shaderGrid'), search=document.getElementById('searchInput'), empty=document.getElementById('empty');
+let filter='همه';
+let saved=JSON.parse(localStorage.getItem('blockland-saved')||'[]');
+function render(){
+ const q=search.value.trim().toLowerCase();
+ const list=shaders.filter(s=>(filter==='همه'||s.level===filter)&&(s.name+' '+s.tag+' '+s.description).toLowerCase().includes(q));
+ grid.innerHTML=list.map((s,i)=>`<article class="shaderCard"><div class="shaderImage"><img src="${s.image}" alt="نمایی از Minecraft با ${s.name}" loading="lazy"><span class="imageTag">${s.tag}</span><button class="save" data-save="${s.name}" aria-label="ذخیره شیدر">${saved.includes(s.name)?'♥':'♡'}</button></div><div class="shaderBody"><div class="shaderMeta"><span>SHADER / 0${i+1}</span><span class="level">${s.level}</span></div><h3>${s.name}</h3><p>${s.description}</p><div class="compat">${s.compatibility}</div><a class="download" href="${s.url}" target="_blank" rel="noopener noreferrer">مشاهده صفحه و دانلود <b>↗</b></a></div></article>`).join('');
+ empty.hidden=list.length!==0; document.getElementById('savedCount').textContent=saved.length;
+}
+grid.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b)return;const n=b.dataset.save;saved=saved.includes(n)?saved.filter(x=>x!==n):[...saved,n];localStorage.setItem('blockland-saved',JSON.stringify(saved));render();});
+search.addEventListener('input',render);
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('filterActive',x===b));render();});
+document.querySelectorAll('.faqItem button').forEach(b=>b.addEventListener('click',()=>{const p=b.nextElementSibling,open=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!open));p.hidden=open;b.querySelector('b').textContent=open?'+':'−';}));
+render();
